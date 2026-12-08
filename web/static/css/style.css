@@ -9,6 +9,7 @@
   --accent: #38bdf8;
   --overdue: #f87171;
   --success: #34d399;
+  --bg-wallpaper: linear-gradient(rgba(7, 10, 18, 0.35), rgba(7, 10, 18, 0.35)), url("/static/img/default.jpg");
 }
 
 * {
@@ -571,7 +572,11 @@ select.form-control {
   padding: 0;
   min-height: 100vh;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #111726 0%, #060911 100%);
+  background-image: var(--bg-wallpaper);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--text-main);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -584,28 +589,36 @@ select.form-control {
   position: relative;
 }
 
-/* Center Clock & Date */
+/* Main Workspace: Clock & Service Catalog */
 .center-main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 2.5rem;
-  user-select: none;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 2rem 2.5rem;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.catalog-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .clock-wrap {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  animation: fadeIn 0.8s ease;
 }
 
 .clock-time {
-  font-size: clamp(5rem, 11vw, 8.5rem);
+  font-size: clamp(3rem, 6vw, 4.75rem);
   font-weight: 200;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -615,10 +628,10 @@ select.form-control {
 }
 
 .clock-date {
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
   font-weight: 300;
   color: #94a3b8;
-  margin-top: 1.25rem;
+  margin-top: 0.5rem;
   letter-spacing: 0.02em;
 }
 
@@ -787,4 +800,185 @@ select.form-control {
   background: rgba(255, 255, 255, 0.1);
   color: #f8fafc;
   border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Service Catalog */
+.catalog-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  max-width: 440px;
+}
+
+.catalog-search {
+  flex: 1;
+  min-width: 180px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.5rem;
+  color: #f8fafc;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.875rem;
+  outline: none;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.catalog-search:focus {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.catalog-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.pill {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  font-size: 0.775rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+}
+
+.pill.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+.catalog-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.catalog-section-title {
+  font-size: 0.725rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  margin-bottom: 0.75rem;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.catalog-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.65rem;
+  text-decoration: none;
+  color: inherit;
+  backdrop-filter: blur(14px);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.catalog-card:hover {
+  transform: translateY(-1px);
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.catalog-card img {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.catalog-card-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catalog-card-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catalog-card-host {
+  font-size: 0.725rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catalog-empty {
+  color: #94a3b8;
+  font-size: 0.9rem;
+  padding: 2rem 0;
+}
+
+.auth-gate-card {
+  margin: auto 0;
+  padding: 1.5rem;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.btn-primary {
+  background: #10b981;
+  color: #022c22;
+}
+
+.btn-primary:hover {
+  background: #34d399;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
 }

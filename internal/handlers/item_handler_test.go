@@ -30,7 +30,7 @@ func TestItemHandler_Endpoints(t *testing.T) {
 		t.Fatalf("ParseTemplates failed: %v", err)
 	}
 
-	mux := handlers.RegisterRoutes(repo, tmpl)
+	mux := handlers.RegisterRoutes(repo, nil, nil, tmpl, nil)
 
 	// 1. Validation failure returns 422
 	form := url.Values{}

@@ -2,13 +2,21 @@
 
 {{define "content"}}
 <div class="bonjourr-layout">
-  <!-- Minimalist Center: Clock & Date -->
+  <!-- Main Workspace: Clock & Service Catalog -->
   <main class="center-main">
-    <div class="clock-wrap">
-      <div id="clock-time" class="clock-time">12:00</div>
-      <div id="clock-date" class="clock-date">{{formatDate .TodayDate}}</div>
-      <div id="clock-greeting" class="clock-greeting">Make today count</div>
+    <div class="catalog-topbar">
+      <div class="clock-wrap">
+        <div id="clock-time" class="clock-time">12:00</div>
+        <div id="clock-date" class="clock-date">{{formatDate .TodayDate}}</div>
+      </div>
+      <div class="catalog-controls">
+        <input type="text" id="catalog-search" class="catalog-search" placeholder="Search services... (Ctrl+K)" autocomplete="off">
+        <a href="/manage" class="btn btn-secondary" style="text-decoration: none; white-space: nowrap;">Manage</a>
+      </div>
     </div>
+
+    <div id="catalog-cats" class="catalog-cats"></div>
+    <div id="catalog-sections" class="catalog-sections"></div>
   </main>
 
   <!-- Right Side Panel: Minimalist Todo -->
@@ -18,10 +26,11 @@
         <h2 class="panel-title">Todo</h2>
       </div>
       <div class="panel-actions">
+        {{if .IsAuthenticated}}
         <button id="btn-add-item" class="btn-primary-sm" onclick="openAddModal()" title="Add item (o)">
           <span>+ Add</span>
         </button>
-        <button class="btn-icon" onclick="openSettingsModal()" title="Wallpaper Settings">
+        <button class="btn-icon" onclick="document.getElementById('settings-modal').classList.remove('hidden')" title="Settings">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -33,16 +42,11 @@
             <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/>
           </svg>
         </button>
-        <form method="POST" action="/logout" style="margin: 0;">
-          <button type="submit" class="btn-icon" title="Sign Out">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
-            </svg>
-          </button>
-        </form>
+        {{end}}
       </div>
     </header>
 
+    {{if .IsAuthenticated}}
     <div class="toolbar">
       <div class="filters">
         <button class="filter-btn active"
@@ -70,7 +74,7 @@
                type="text"
                name="search"
                class="search-input"
-               placeholder="Search..."
+               placeholder="Search todos..."
                hx-get="/items/filter"
                hx-trigger="keyup changed delay:200ms"
                hx-target="#timeline-container"
@@ -82,11 +86,19 @@
     <div id="timeline-container" class="panel-timeline">
       {{template "timeline_content.html" .}}
     </div>
+    {{else}}
+    <div class="auth-gate-card">
+      <p>Sign in with UniAuth to view and manage your todos and deadlines.</p>
+      <a href="{{.LoginURL}}" class="btn btn-primary" style="text-decoration: none; text-align: center;">Sign in with UniAuth</a>
+    </div>
+    {{end}}
   </aside>
 </div>
 
+{{if .IsAuthenticated}}
 <div id="modal-container"></div>
 {{template "add_modal.html" .}}
+{{end}}
 
 <script>
 function setActiveFilter(btn) {
@@ -104,5 +116,108 @@ function openAddModal() {
     }
   }
 }
+
+// Catalog state & rendering
+(function () {
+  let catalogLinks = [];
+  let catalogCats = [];
+  let activeCatalogCat = 'All';
+  const catalogSearch = document.getElementById('catalog-search');
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function hostLabel(u) {
+    try { return new URL(u).host; } catch { return u; }
+  }
+
+  function renderCatalogCats() {
+    const el = document.getElementById('catalog-cats');
+    if (!el) return;
+    const all = ['All', ...catalogCats];
+    el.innerHTML = all.map(c =>
+      `<button type="button" class="pill ${activeCatalogCat === c ? 'active' : ''}" data-cat="${escHtml(c)}">${escHtml(c)}</button>`
+    ).join('');
+    el.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        activeCatalogCat = btn.dataset.cat;
+        renderCatalogCats();
+        renderCatalogGrid();
+      };
+    });
+  }
+
+  function renderCatalogGrid() {
+    const container = document.getElementById('catalog-sections');
+    if (!container) return;
+    const q = (catalogSearch ? catalogSearch.value : '').trim().toLowerCase();
+    const filtered = catalogLinks.filter(l => {
+      const catOk = activeCatalogCat === 'All' || l.category === activeCatalogCat;
+      const qOk = !q || l.name.toLowerCase().includes(q) || l.link.toLowerCase().includes(q) || l.category.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="catalog-empty">No matching services. <a href="/manage" style="color:#10b981;">Add services</a></div>';
+      return;
+    }
+    const grouped = new Map();
+    for (const l of filtered) {
+      if (!grouped.has(l.category)) grouped.set(l.category, []);
+      grouped.get(l.category).push(l);
+    }
+    let html = '';
+    for (const [cat, items] of grouped.entries()) {
+      html += `<div><div class="catalog-section-title">${escHtml(cat)}</div><div class="catalog-grid">` +
+        items.map(l => `
+          <a class="catalog-card" href="${escHtml(l.link)}" target="_self" rel="noopener">
+            <img src="/api/favicon?url=${encodeURIComponent(l.link)}&name=${encodeURIComponent(l.name)}" alt="" loading="lazy" />
+            <div class="catalog-card-meta">
+              <span class="catalog-card-name">${escHtml(l.name)}</span>
+              <span class="catalog-card-host">${escHtml(hostLabel(l.link))}</span>
+            </div>
+          </a>
+        `).join('') + `</div></div>`;
+    }
+    container.innerHTML = html;
+  }
+
+  async function loadCatalog() {
+    try {
+      const res = await fetch('/api/links');
+      const data = await res.json();
+      catalogLinks = data.links || [];
+      catalogCats = data.categories || [];
+      renderCatalogCats();
+      renderCatalogGrid();
+    } catch (e) {
+      const container = document.getElementById('catalog-sections');
+      if (container) container.innerHTML = '<div class="catalog-empty">Failed to load catalog.</div>';
+    }
+  }
+
+  if (catalogSearch) {
+    catalogSearch.addEventListener('input', renderCatalogGrid);
+    catalogSearch.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        catalogSearch.value = '';
+        renderCatalogGrid();
+        catalogSearch.blur();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (catalogSearch) {
+        catalogSearch.focus();
+        catalogSearch.select();
+      }
+    }
+  });
+
+  loadCatalog();
+})();
 </script>
 {{end}}

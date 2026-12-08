@@ -29,10 +29,10 @@ RUN mkdir -p /data
 COPY --from=builder /bin/todo /app/todo
 
 # Expose HTTP port and volume mount
-EXPOSE 8080
+EXPOSE 8089
 VOLUME ["/data"]
 
-ENV PORT=8080 \
+ENV PORT=8089 \
     DB_PATH=/data/todo.db
 
 ENTRYPOINT ["/app/todo"]

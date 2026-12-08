@@ -38,7 +38,8 @@
     return null;
   }
 
-  window.addEventListener("keydown", function (e) {
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const activeEl = document.activeElement;
     const isInput =
       activeEl &&

@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"io"
+	"os"
 	"context"
 	"database/sql"
 	"fmt"
@@ -254,4 +256,82 @@ func formatNullableTime(t *time.Time) any {
 		return nil
 	}
 	return t.UTC().Format(time.RFC3339)
+}
+
+// Backup creates a vacuumed snapshot of the SQLite database and writes it to w.
+func (r *ItemRepo) Backup(ctx context.Context, w io.Writer) error {
+	tmpFile, err := os.CreateTemp("", "todo_backup_*.db")
+	if err != nil {
+		return fmt.Errorf("failed to create temp file for backup: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	_ = tmpFile.Close()
+	_ = os.Remove(tmpPath)
+	defer os.Remove(tmpPath)
+
+	if _, err := r.db.ExecContext(ctx, "VACUUM INTO ?", tmpPath); err != nil {
+		return fmt.Errorf("failed to vacuum into temp file: %w", err)
+	}
+
+	f, err := os.Open(tmpPath)
+	if err != nil {
+		return fmt.Errorf("failed to open backup temp file: %w", err)
+	}
+	defer f.Close()
+
+	if _, err := io.Copy(w, f); err != nil {
+		return fmt.Errorf("failed to write backup data: %w", err)
+	}
+	return nil
+}
+
+// Restore validates and restores items from an uploaded SQLite database file into the current database.
+func (r *ItemRepo) Restore(ctx context.Context, src io.Reader) error {
+	tmpFile, err := os.CreateTemp("", "todo_restore_*.db")
+	if err != nil {
+		return fmt.Errorf("failed to create temp file for restore: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	defer os.Remove(tmpPath)
+
+	if _, err := io.Copy(tmpFile, src); err != nil {
+		_ = tmpFile.Close()
+		return fmt.Errorf("failed to save uploaded database: %w", err)
+	}
+	if err := tmpFile.Close(); err != nil {
+		return fmt.Errorf("failed to close temp file: %w", err)
+	}
+
+	if _, err := r.db.ExecContext(ctx, "ATTACH DATABASE ? AS uploaded", tmpPath); err != nil {
+		return fmt.Errorf("invalid sqlite database: %w", err)
+	}
+	defer func() {
+		_, _ = r.db.ExecContext(context.Background(), "DETACH DATABASE uploaded")
+	}()
+
+	var tableCount int
+	err = r.db.QueryRowContext(ctx, "SELECT count(*) FROM uploaded.sqlite_master WHERE type='table' AND name='items'").Scan(&tableCount)
+	if err != nil || tableCount != 1 {
+		return fmt.Errorf("uploaded file does not contain a valid items table")
+	}
+
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.ExecContext(ctx, "DELETE FROM items"); err != nil {
+		return fmt.Errorf("failed to clear existing items: %w", err)
+	}
+
+	if _, err := tx.ExecContext(ctx, "INSERT INTO items SELECT * FROM uploaded.items"); err != nil {
+		return fmt.Errorf("failed to restore items from uploaded database: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("failed to commit restore transaction: %w", err)
+	}
+
+	return nil
 }

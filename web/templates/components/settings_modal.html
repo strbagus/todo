@@ -1,76 +1,81 @@
 {{define "settings_modal.html"}}
 <div id="settings-modal" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
-  <div class="modal-content">
+  <div class="modal-card">
     <div class="modal-header">
-      <h3 class="modal-title">Settings</h3>
-      <button type="button" class="action-btn" onclick="document.getElementById('settings-modal').classList.add('hidden')">✕</button>
+      <h3>Settings</h3>
+      <button type="button" class="close-btn" onclick="document.getElementById('settings-modal').classList.add('hidden')">&times;</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <!-- Catalog Management -->
       <div class="form-group">
-        <label class="form-label" for="setting-bg-url">Wallpaper Background</label>
-        <input type="text" id="setting-bg-url" class="form-control" placeholder="/static/img/mywall.jpg or https://image-url..." />
+        <label style="display: block; margin-bottom: 0.4rem;">Service Catalog</label>
+        <a href="/manage" class="btn btn-secondary" style="display: block; text-align: center; text-decoration: none;">Manage Catalog</a>
       </div>
 
-      <div class="bg-presets">
-        <button type="button" class="preset-pill" onclick="setPresetBg('/static/img/mywall.jpg')">mywall.jpg (Default)</button>
-        <button type="button" class="preset-pill" onclick="setPresetBg('none')">Dark Gradient (No Image)</button>
+      <!-- Backup & Restore -->
+      <div class="form-group">
+        <label style="display: block; margin-bottom: 0.4rem;">Database Backup</label>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <a href="/backup" class="btn btn-secondary" style="text-align: center; text-decoration: none;">Download Backup (.db)</a>
+          <label class="btn btn-secondary" style="text-align: center; cursor: pointer;">
+            Restore Backup (.db)
+            <input type="file" id="restore-upload" accept=".db,.sqlite,.sqlite3" style="display: none;" onchange="handleRestore(this)">
+          </label>
+          <div id="restore-status" style="font-size: 0.85rem; text-align: center; margin-top: 0.25rem;"></div>
+        </div>
       </div>
 
-      <div class="form-group" style="margin-top: 0.5rem;">
-        <label class="form-label">Upload Custom Image</label>
-        <input type="file" id="setting-bg-file" accept="image/*" class="form-control" style="padding: 0.35rem 0.5rem;" />
+      <!-- Account -->
+      <div class="form-group">
+        <label style="display: block; margin-bottom: 0.4rem;">Account</label>
+        <button type="button" class="btn btn-secondary" style="width: 100%; color: #fca5a5; border-color: rgba(239,68,68,0.35);" onclick="handleSignOut()">Sign Out</button>
       </div>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn-secondary" onclick="document.getElementById('settings-modal').classList.add('hidden')">Close</button>
-      <button type="button" class="btn-primary" onclick="saveBackgroundSetting()">Apply</button>
+      <button type="button" class="btn btn-secondary" onclick="document.getElementById('settings-modal').classList.add('hidden')">Close</button>
     </div>
   </div>
 </div>
 
 <script>
-function openSettingsModal() {
-  const modal = document.getElementById('settings-modal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    const input = document.getElementById('setting-bg-url');
-    if (input && window.getCustomBackground) {
-      input.value = window.getCustomBackground();
-    }
-  }
-}
-
-function setPresetBg(val) {
-  const input = document.getElementById('setting-bg-url');
-  if (input) input.value = val;
-  if (window.setCustomBackground) {
-    window.setCustomBackground(val);
-  }
-}
-
-function saveBackgroundSetting() {
-  const input = document.getElementById('setting-bg-url');
-  const val = input ? input.value.trim() : '';
-  if (window.setCustomBackground) {
-    window.setCustomBackground(val || '/static/img/mywall.jpg');
-  }
-  document.getElementById('settings-modal').classList.add('hidden');
-}
-
-// File input handler: converts uploaded file to base64 DataURL
-document.getElementById('setting-bg-file')?.addEventListener('change', function(e) {
-  const file = e.target.files[0];
+function handleRestore(input) {
+  const file = input.files && input.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(evt) {
-    const dataUrl = evt.target.result;
-    const input = document.getElementById('setting-bg-url');
-    if (input) input.value = dataUrl;
-    if (window.setCustomBackground) {
-      window.setCustomBackground(dataUrl);
+  const statusEl = document.getElementById('restore-status');
+  if (!confirm('Restoring a backup will overwrite all current todos and deadlines. Continue?')) {
+    input.value = '';
+    return;
+  }
+  statusEl.textContent = 'Restoring...';
+  statusEl.style.color = '#9ca3af';
+  const formData = new FormData();
+  formData.append('backup', file);
+  fetch('/restore', {
+    method: 'POST',
+    body: formData
+  }).then(resp => {
+    if (resp.ok) {
+      statusEl.textContent = 'Database restored! Reloading...';
+      statusEl.style.color = '#34d399';
+      setTimeout(() => window.location.reload(), 800);
+    } else {
+      return resp.text().then(txt => {
+        throw new Error(txt || 'Restore failed');
+      });
     }
-  };
-  reader.readAsDataURL(file);
-});
+  }).catch(err => {
+    statusEl.textContent = 'Error: ' + err.message;
+    statusEl.style.color = '#f87171';
+  }).finally(() => {
+    input.value = '';
+  });
+}
+
+async function handleSignOut() {
+  try {
+    await fetch('https://auth.strbagus.com/signout', { method: 'POST', credentials: 'include' });
+  } catch {}
+  window.location.reload();
+}
 </script>
 {{end}}

@@ -1,6 +1,7 @@
 package repository_test
 
 import (
+	"bytes"
 	"context"
 	"testing"
 	"time"
@@ -86,5 +87,46 @@ func TestItemRepo_CRUD(t *testing.T) {
 	_, err = repo.GetByID(ctx, item.ID)
 	if err == nil {
 		t.Fatalf("expected error when getting deleted item")
+	}
+}
+
+func TestItemRepo_BackupRestore(t *testing.T) {
+	ctx := context.Background()
+	repo1 := setupTestDB(t)
+
+	now := time.Now().Truncate(time.Second)
+	item := &models.Item{
+		Title:       "Backup Test Item",
+		Description: "Testing backup and restore",
+		Type:        models.TypeTask,
+		StartAt:     now,
+		ContextTag:  "test",
+		Priority:    models.PriorityHigh,
+	}
+	if err := repo1.Create(ctx, item); err != nil {
+		t.Fatalf("Create failed: %v", err)
+	}
+
+	// Backup
+	var buf bytes.Buffer
+	if err := repo1.Backup(ctx, &buf); err != nil {
+		t.Fatalf("Backup failed: %v", err)
+	}
+	if buf.Len() == 0 {
+		t.Fatalf("expected non-empty backup buffer")
+	}
+
+	// Restore into repo2
+	repo2 := setupTestDB(t)
+	if err := repo2.Restore(ctx, &buf); err != nil {
+		t.Fatalf("Restore failed: %v", err)
+	}
+
+	items, err := repo2.List(ctx, "", "")
+	if err != nil {
+		t.Fatalf("List failed: %v", err)
+	}
+	if len(items) != 1 || items[0].Title != "Backup Test Item" {
+		t.Fatalf("unexpected items after restore: %+v", items)
 	}
 }

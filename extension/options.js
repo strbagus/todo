@@ -1,7 +1,7 @@
 (function () {
-  // const DEFAULT_URL = "http://localhost:8080";
-  const DEFAULT_URL = "https://todo.strbagus.com";
-  const DEFAULT_BG = "/static/img/mywall.jpg";
+  const DEFAULT_URL = "http://localhost:8089";
+  // const DEFAULT_URL = "https://todo.strbagus.com";
+  const DEFAULT_BG = "/static/img/default.jpg";
 
   const urlInput = document.getElementById("targetUrl");
   const bgInput = document.getElementById("bgUrl");
