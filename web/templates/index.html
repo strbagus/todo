@@ -10,11 +10,13 @@
         <div id="clock-date" class="clock-date">{{formatDate .TodayDate}}</div>
       </div>
       <div class="catalog-controls">
-        <input type="text" id="catalog-search" class="catalog-search" placeholder="Search services... (Ctrl+K)" autocomplete="off">
         <a href="/manage" target="_top" class="btn btn-secondary" style="text-decoration: none; white-space: nowrap;">Manage</a>
       </div>
     </div>
 
+    <div class="catalog-search-wrap">
+      <input type="text" id="catalog-search" class="catalog-search" placeholder="Search services... (Ctrl+K)" autocomplete="off">
+    </div>
     <div id="catalog-cats" class="catalog-cats"></div>
     <div id="catalog-sections" class="catalog-sections"></div>
   </main>

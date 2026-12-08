@@ -1,20 +1,20 @@
 {{define "settings_modal.html"}}
 <div id="settings-modal" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
-  <div class="modal-card">
+  <div class="modal-content">
     <div class="modal-header">
-      <h3>Settings</h3>
-      <button type="button" class="close-btn" onclick="document.getElementById('settings-modal').classList.add('hidden')">&times;</button>
+      <h3 class="modal-title">Settings</h3>
+      <button type="button" class="action-btn" onclick="document.getElementById('settings-modal').classList.add('hidden')">&times;</button>
     </div>
-    <div class="modal-body" style="display: flex; flex-direction: column; gap: 1.25rem;">
+    <div class="modal-body" style="display: flex; flex-direction: column; gap: 1.1rem;">
       <!-- Catalog Management -->
       <div class="form-group">
-        <label style="display: block; margin-bottom: 0.4rem;">Service Catalog</label>
+        <label class="form-label">Service Catalog</label>
         <a href="/manage" class="btn btn-secondary" style="display: block; text-align: center; text-decoration: none;">Manage Catalog</a>
       </div>
 
       <!-- Backup & Restore -->
       <div class="form-group">
-        <label style="display: block; margin-bottom: 0.4rem;">Database Backup</label>
+        <label class="form-label">Database Backup</label>
         <div style="display: flex; flex-direction: column; gap: 0.5rem;">
           <a href="/backup" class="btn btn-secondary" style="text-align: center; text-decoration: none;">Download Backup (.db)</a>
           <label class="btn btn-secondary" style="text-align: center; cursor: pointer;">
@@ -27,7 +27,7 @@
 
       <!-- Account -->
       <div class="form-group">
-        <label style="display: block; margin-bottom: 0.4rem;">Account</label>
+        <label class="form-label">Account</label>
         <button type="button" class="btn btn-secondary" style="width: 100%; color: #fca5a5; border-color: rgba(239,68,68,0.35);" onclick="handleSignOut()">Sign Out</button>
       </div>
     </div>
