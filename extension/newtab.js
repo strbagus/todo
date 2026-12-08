@@ -1,15 +1,18 @@
 (function () {
   const DEFAULT_URL = "https://todo.strbagus.com";
+  const frame = document.getElementById("app-frame");
 
-  function redirect(url) {
-    window.location.replace(url || DEFAULT_URL);
+  function loadFrame(url) {
+    if (frame && frame.src !== url) {
+      frame.src = url;
+    }
   }
 
   if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync) {
     chrome.storage.sync.get({ targetUrl: DEFAULT_URL }, function (data) {
-      redirect((data && data.targetUrl) || DEFAULT_URL);
+      if (data.targetUrl && data.targetUrl !== frame.src) {
+        loadFrame(data.targetUrl);
+      }
     });
-  } else {
-    redirect(DEFAULT_URL);
   }
 })();
