@@ -876,56 +876,47 @@ select.form-control {
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.65rem;
 }
 
 .catalog-card {
+  aspect-ratio: 1 / 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.45rem;
   background: rgba(15, 23, 42, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 0.65rem;
+  border-radius: 0.75rem;
   text-decoration: none;
+  text-align: center;
   color: inherit;
   backdrop-filter: blur(14px);
   transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .catalog-card:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   background: rgba(30, 41, 59, 0.72);
   border-color: rgba(16, 185, 129, 0.35);
 }
 
 .catalog-card img {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
-.catalog-card-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .catalog-card-name {
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: #f1f5f9;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.catalog-card-host {
-  font-size: 0.725rem;
-  color: #64748b;
+  width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

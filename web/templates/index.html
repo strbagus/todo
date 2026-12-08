@@ -170,12 +170,9 @@ function openAddModal() {
     for (const [cat, items] of grouped.entries()) {
       html += `<div><div class="catalog-section-title">${escHtml(cat)}</div><div class="catalog-grid">` +
         items.map(l => `
-          <a class="catalog-card" href="${escHtml(l.link)}" target="_top" rel="noopener">
+          <a class="catalog-card" href="${escHtml(l.link)}" target="_top" rel="noopener" title="${escHtml(l.name)}">
             <img src="/api/favicon?url=${encodeURIComponent(l.link)}&name=${encodeURIComponent(l.name)}" alt="" loading="lazy" />
-            <div class="catalog-card-meta">
-              <span class="catalog-card-name">${escHtml(l.name)}</span>
-              <span class="catalog-card-host">${escHtml(hostLabel(l.link))}</span>
-            </div>
+            <span class="catalog-card-name">${escHtml(l.name)}</span>
           </a>
         `).join('') + `</div></div>`;
     }
