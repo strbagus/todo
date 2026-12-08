@@ -11,7 +11,7 @@
       </div>
       <div class="catalog-controls">
         <input type="text" id="catalog-search" class="catalog-search" placeholder="Search services... (Ctrl+K)" autocomplete="off">
-        <a href="/manage" class="btn btn-secondary" style="text-decoration: none; white-space: nowrap;">Manage</a>
+        <a href="/manage" target="_top" class="btn btn-secondary" style="text-decoration: none; white-space: nowrap;">Manage</a>
       </div>
     </div>
 
@@ -89,7 +89,7 @@
     {{else}}
     <div class="auth-gate-card">
       <p>Sign in with UniAuth to view and manage your todos and deadlines.</p>
-      <a href="{{.LoginURL}}" class="btn btn-primary" style="text-decoration: none; text-align: center;">Sign in with UniAuth</a>
+      <a href="{{.LoginURL}}" target="_top" class="btn btn-primary" style="text-decoration: none; text-align: center;">Sign in with UniAuth</a>
     </div>
     {{end}}
   </aside>
@@ -158,7 +158,7 @@ function openAddModal() {
       return catOk && qOk;
     });
     if (filtered.length === 0) {
-      container.innerHTML = '<div class="catalog-empty">No matching services. <a href="/manage" style="color:#10b981;">Add services</a></div>';
+      container.innerHTML = '<div class="catalog-empty">No matching services. <a href="/manage" target="_top" style="color:#10b981;">Add services</a></div>';
       return;
     }
     const grouped = new Map();
@@ -170,7 +170,7 @@ function openAddModal() {
     for (const [cat, items] of grouped.entries()) {
       html += `<div><div class="catalog-section-title">${escHtml(cat)}</div><div class="catalog-grid">` +
         items.map(l => `
-          <a class="catalog-card" href="${escHtml(l.link)}" target="_self" rel="noopener">
+          <a class="catalog-card" href="${escHtml(l.link)}" target="_top" rel="noopener">
             <img src="/api/favicon?url=${encodeURIComponent(l.link)}&name=${encodeURIComponent(l.name)}" alt="" loading="lazy" />
             <div class="catalog-card-meta">
               <span class="catalog-card-name">${escHtml(l.name)}</span>
